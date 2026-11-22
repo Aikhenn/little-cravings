@@ -18,8 +18,7 @@ import chevronLeft from "@/assets/icons/chevron-left.svg"
 import chevronRight from "@/assets/icons/chevron-right.svg"
 import storeIcon from "@/assets/icons/store.svg"
 import truckIcon from "@/assets/icons/truck.svg"
-
-const weekdays = ["S", "M", "T", "W", "T", "F", "S"]
+import { weekdays } from "@/constants"
 
 export function DatePage() {
   const { date, fulfillment, setDate, setFulfillment } = useOrder()
@@ -55,7 +54,7 @@ export function DatePage() {
         id="order-setup"
         className="mx-auto flex w-full max-w-360 flex-col gap-6 px-5 pt-6 pb-10 md:gap-8 md:px-10 md:pt-10 md:pb-16 xl:px-52 xl:pt-12"
       >
-        <OrderProgress current={1} />
+        <OrderProgress current={3} />
         <div className="flex flex-col gap-3">
           <h1 className="font-heading text-[32px] leading-[1.18] md:text-[44px]">
             When would you like your order?

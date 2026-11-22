@@ -2,28 +2,67 @@ import { Link } from "react-router-dom"
 import { formatPrice } from "@/bakes"
 import { useOrder } from "@/order-context"
 import shoppingBag from "@/assets/icons/shopping-bag.svg"
-import Navigation from "./Navigation"
+import HeaderNav from "./HeaderNav"
+import { buttonVariants } from "../ui/button"
 
 export default function Header() {
   const { count, total, notice } = useOrder()
+  const orderLabel = count > 0
+    ? `Your order (${count}) · ${formatPrice(total)}`
+    : `Your order (${count})`
 
   return (
     <header className="border-b border-border bg-background">
       <div className="mx-auto flex min-h-22.5 w-full max-w-360 flex-wrap items-center justify-between gap-x-8 gap-y-4 px-5 py-4 sm:px-8 md:flex-nowrap md:px-10 xl:px-20">
-        <Link to="/" className="order-1 font-heading text-[26px] leading-none text-[#3d2b23] sm:text-[32px]">
-          little cravings
-        </Link>
+        <div className="order-1 flex w-full items-center justify-between gap-3 md:contents">
+          <Link
+            to="/"
+            className="order-1 font-heading text-[26px] leading-none text-[#3d2b23] sm:text-[32px]"
+          >
+            little cravings
+          </Link>
 
-        <Navigation />
+          <Link
+            to="/orders"
+            className={buttonVariants({
+              variant: "default",
+              className: "order-1 shrink-0 text-[13px] leading-[1.55] text-white md:hidden",
+            })}
+          >
+            Shop Now
+          </Link>
+        </div>
 
-        <Link
-          to="/orders/cart"
-          className="order-2 inline-flex items-center gap-2 rounded-lg text-[13px] leading-[1.55] text-foreground focus-visible:ring-4 focus-visible:ring-ring focus-visible:outline-none md:order-3"
-        >
-          <img src={shoppingBag} alt="" width={20} height={20} />
-          Cart ({count}){count > 0 ? ` · ${formatPrice(total)}`: ''}
-        </Link>
+        <HeaderNav />
+
+        <div className="order-2 hidden items-center gap-2 md:order-3 md:flex">
+          <Link
+            to="/orders"
+            className={buttonVariants({
+              variant: "default",
+              className: "text-[13px] leading-[1.55] text-white",
+            })}
+          >
+            Shop Now
+          </Link>
+
+          <Link
+            to="/orders/cart"
+            className="inline-flex items-center gap-2 rounded-lg text-[13px] leading-[1.55] text-foreground focus-visible:ring-4 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <img src={shoppingBag} alt="" width={20} height={20} />
+            {orderLabel}
+          </Link>
+        </div>
       </div>
+
+      <Link
+        to="/orders/cart"
+        className="fixed right-5 bottom-5 z-50 inline-flex min-h-14 max-w-[calc(100vw-2.5rem)] items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold leading-[1.55] text-primary-foreground shadow-lg focus-visible:ring-4 focus-visible:ring-ring focus-visible:outline-none md:hidden"
+      >
+        <img src={shoppingBag} alt="" width={20} height={20} className="brightness-0 invert" />
+        <span className="truncate">{orderLabel}</span>
+      </Link>
 
       <p role="status" className="sr-only">
         {notice}

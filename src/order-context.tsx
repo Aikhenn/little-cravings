@@ -6,9 +6,7 @@ import {
   isAvailableDate,
   type Fulfillment,
 } from "@/schedule"
-
-const storageKey = "little-cravings-order"
-const scheduleKey = "little-cravings-schedule"
+import { scheduleKey, storageKey } from "@/constants"
 
 type Schedule = {
   date: string

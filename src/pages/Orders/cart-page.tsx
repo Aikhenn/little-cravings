@@ -20,7 +20,7 @@ export function CartPage() {
         id="cart"
         className="mx-auto flex w-full max-w-360 flex-col gap-6 px-5 pt-6 pb-10 md:gap-8 md:px-10 md:pt-10 md:pb-16 xl:px-52 xl:pt-12"
       >
-        <OrderProgress current={3} />
+        <OrderProgress current={2} />
         <div className="flex flex-col gap-3">
           <h1 className="font-heading text-[32px] leading-[1.18] md:text-[44px]">Your cart</h1>
           <p className="text-sm leading-normal text-muted-foreground">

@@ -1,76 +1,16 @@
 import { Link } from "react-router-dom"
 import { buttonVariants } from "@/components/ui/button"
+import {
+  favoriteProducts,
+  featuredProducts,
+  type HomeProduct,
+} from "@/constants"
 import { cn } from "cn"
-import mixedBoxPhoto from "@/assets/home/mixed-box.png"
-import chocolateChunkPhoto from "@/assets/home/chocolate-chunk.png"
-import raspberryCloudPhoto from "@/assets/home/raspberry-cloud.png"
 import kitchenPhoto from "@/assets/home/kitchen.png"
-import browniePhoto from "@/assets/home/brownie.png"
-import brownButterPhoto from "@/assets/home/brown-butter.png"
 import wheatIcon from "@/assets/icons/wheat.svg"
 import cookieIcon from "@/assets/icons/cookie.svg"
 import packageCheckIcon from "@/assets/icons/package-check.svg"
 import NewsletterAndFooter from "./NewsletterAndFooter"
-
-type HomeProduct = {
-  image: string
-  imageAlt: string
-  badge?: string
-  name: string
-  notes: string
-  details: string
-  action: string
-}
-
-const featuredProducts: HomeProduct[] = [
-  {
-    image: mixedBoxPhoto,
-    imageAlt: "An open box of assorted cookies",
-    badge: "MAKE IT YOURS",
-    name: "The Little Mixed Box",
-    notes: "Your flavors. Your perfect six.",
-    details: "6 cookies · $24",
-    action: "Build a box ↗",
-  },
-  {
-    image: chocolateChunkPhoto,
-    imageAlt: "Chocolate chunk cookies on a plate",
-    badge: "BESTSELLER",
-    name: "Chocolate Chunk",
-    notes: "Dark chocolate · flaky sea salt",
-    details: "4 cookies · $18",
-    action: "Choose a box ↗",
-  },
-  {
-    image: raspberryCloudPhoto,
-    imageAlt: "Raspberry and white chocolate cookies on a plate",
-    badge: "A LITTLE FRUITY",
-    name: "Raspberry Cloud",
-    notes: "Raspberry · white chocolate",
-    details: "4 cookies · $18",
-    action: "Choose a box ↗",
-  },
-]
-
-const favoriteProducts: HomeProduct[] = [
-  featuredProducts[1],
-  {
-    image: browniePhoto,
-    imageAlt: "Two rich chocolate brownie squares",
-    name: "Fudge Brownie Duo",
-    notes: "Two rich, deeply chocolatey squares",
-    details: "2 brownies · $8",
-    action: "View bake ↗",
-  },
-  {
-    image: brownButterPhoto,
-    imageAlt: "Golden brown butter cookies on a plate",
-    name: "Brown Butter Bliss",
-    notes: "Toasty butter · caramel notes",
-    details: "4 cookies · $18",
-    action: "Choose a box ↗",
-  },
-]
 
 function ProductCard({ product }: { product: HomeProduct }) {
   return (

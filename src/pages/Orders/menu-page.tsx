@@ -26,9 +26,9 @@ export function MenuPage() {
     <div className="min-h-svh bg-background text-foreground">
       <main
         id="menu"
-        className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-5 pt-6 pb-10 md:gap-7 md:px-10 md:pt-8 md:pb-12 xl:px-20 xl:pt-10"
+        className="mx-auto flex w-full max-w-360 flex-col gap-6 px-5 pt-6 pb-10 md:gap-7 md:px-10 md:pt-8 md:pb-12 xl:px-20 xl:pt-10"
       >
-        <OrderProgress current={2} />
+        <OrderProgress current={1} />
         <div className="flex flex-col gap-6 xl:flex-row xl:items-center xl:gap-10">
           <div className="flex min-w-0 flex-1 flex-col gap-3">
             <h1 className="font-heading text-[32px] leading-[1.18] md:text-[44px]">Choose your bakes</h1>
@@ -36,16 +36,7 @@ export function MenuPage() {
               Add your favorites, one box at a time.
             </p>
           </div>
-          <div className="flex items-center gap-3 rounded-lg border border-border bg-secondary p-4 xl:w-[360px]">
-            <img src={calendarDays} alt="" width={20} height={20} />
-            <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-semibold">{formatOrderDate(date)}</p>
-              <p className="text-xs text-muted-foreground">{fulfillmentDetail(fulfillment)}</p>
-            </div>
-            <Link to="/" className="text-[13px] font-semibold text-primary underline">
-              Change
-            </Link>
-          </div>
+        
         </div>
 
         <div className="flex flex-col gap-6 xl:flex-row xl:items-start xl:gap-8">

@@ -1,17 +1,11 @@
 import { Link } from "react-router-dom"
+import { orderProgressSteps } from "@/constants"
 import { cn } from "cn"
-
-const steps = [
-  { number: 1, label: "Date", href: "/" },
-  { number: 2, label: "Menu", href: "/menu" },
-  { number: 3, label: "Cart", href: "/cart" },
-  { number: 4, label: "Checkout", href: "/checkout" },
-] as const
 
 export function OrderProgress({ current }: { current: 1 | 2 | 3 | 4 }) {
   return (
-    <ol className="flex items-center gap-2 overflow-x-auto md:gap-5">
-      {steps.map((step, index) => {
+    <ol className="flex items-center gap-2 overflow-x-auto [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden  md:gap-5 ">
+      {orderProgressSteps.map((step, index) => {
         const done = step.number < current
         const active = step.number === current
         const marker = (
