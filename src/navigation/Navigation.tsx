@@ -1,10 +1,11 @@
 import Layout from "@/pages/Layout";
 import Main from "@/pages/Main";
-import { CartPage } from "@/pages/Orders/cart-page";
-import { CheckoutPage } from "@/pages/Orders/checkout-page";
-import { DatePage } from "@/pages/Orders/date-page";
-import { MenuPage } from "@/pages/Orders/menu-page";
+import { DatePage } from "@/pages/Checkout/date-page";
+import DetailsPage from "@/pages/Checkout/details-page";
+import { Menu } from "@/pages/Menu/menu";
 import { Navigate, Route, Routes } from "react-router-dom";
+import ReviewPage from "@/pages/Checkout/review-page";
+import PaymentPage from "@/pages/Checkout/payment-page";
 
 function Navigation() {
   return (
@@ -13,10 +14,11 @@ function Navigation() {
       <Route index element={<Main />} />
 
       <Route path="orders" >
-        <Route index element={<MenuPage />} />
-        <Route path="cart" element={<CartPage />} />
+        <Route index element={<Menu />} />
+        <Route path="details" element={<DetailsPage />} />
         <Route path="date" element={<DatePage />} />
-        <Route path="checkout" element={<CheckoutPage />} />
+        <Route path="review" element={<ReviewPage />} />
+        <Route path="payment" element={<PaymentPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
