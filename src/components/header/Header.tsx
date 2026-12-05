@@ -1,15 +1,32 @@
-import { Link } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
 import { formatPrice } from "@/bakes"
 import { useOrder } from "@/order-context"
 import shoppingBag from "@/assets/icons/shopping-bag.svg"
 import HeaderNav from "./HeaderNav"
-import { buttonVariants } from "../ui/button"
+import { Button, buttonVariants } from "../ui/button"
+import { useState } from "react"
+import CartModal from "../modal/cart-modal"
+
+const hideCartPaths = ["/orders/date", "/orders/details", "/orders/payment", "/orders/review"]
+
 
 export default function Header() {
+  const {pathname } = useLocation();
+  const showCart = !hideCartPaths.includes(pathname);
+
+  
   const { count, total, notice } = useOrder()
+  const [isCartOpen, setIsCartOpen] = useState(false)
+  
   const orderLabel = count > 0
     ? `Your order (${count}) · ${formatPrice(total)}`
     : `Your order (${count})`
+
+  const handleCartClick = () => {
+    setIsCartOpen(true)
+  }
+
+
 
   return (
     <header className="border-b border-border bg-background">
@@ -46,27 +63,26 @@ export default function Header() {
             Shop Now
           </Link>
 
-          <Link
-            to="/orders/cart"
-            className="inline-flex items-center gap-2 rounded-lg text-[13px] leading-[1.55] text-foreground focus-visible:ring-4 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            <img src={shoppingBag} alt="" width={20} height={20} />
-            {orderLabel}
-          </Link>
+      
         </div>
       </div>
 
-      <Link
-        to="/orders/cart"
-        className="fixed right-5 bottom-5 z-50 inline-flex min-h-14 max-w-[calc(100vw-2.5rem)] items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold leading-[1.55] text-primary-foreground shadow-lg focus-visible:ring-4 focus-visible:ring-ring focus-visible:outline-none md:hidden"
+      {showCart && (
+      <Button
+        onClick={handleCartClick}
+        className="fixed right-5 bottom-5 z-50 inline-flex min-h-14 max-w-[calc(100vw-2.5rem)] items-center gap-2 rounded-full bg-primary px-5 text-[13px] font-semibold leading-[1.55] text-primary-foreground shadow-lg focus-visible:ring-4 focus-visible:ring-ring focus-visible:outline-none"
       >
         <img src={shoppingBag} alt="" width={20} height={20} className="brightness-0 invert" />
-        <span className="truncate">{orderLabel}</span>
-      </Link>
+          <span className="truncate">{orderLabel}</span>
+        </Button>
+      )}
 
       <p role="status" className="sr-only">
         {notice}
       </p>
+
+      <CartModal open={isCartOpen} setOpen={setIsCartOpen} />
+
     </header>
   )
 }

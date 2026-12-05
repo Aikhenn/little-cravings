@@ -28,10 +28,11 @@ export const headerNavLinks = [
 ] as const
 
 export const orderProgressSteps = [
-  { number: 1, label: "Menu", href: "/" },
-  { number: 2, label: "Cart", href: "/cart" },
-  { number: 3, label: "Date", href: "/date" },
-  { number: 4, label: "Checkout", href: "/checkout" },
+  { number: 1, label: "Date", href: "/orders/date" },
+  { number: 2, label: "Details", href: "/orders/details" },
+  { number: 3, label: "Review", href: "/orders/review" },
+  { number: 4, label: "Payment", href: "/orders/payment" },
+
 ] as const
 
 export const weekdays = ["S", "M", "T", "W", "T", "F", "S"] as const
