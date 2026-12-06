@@ -13,7 +13,7 @@ export function ProductCard({ product, onProductClick}: ProductCardProps) {
   const isBuild = product.category === "build";
 
   return (
-    <Card className="w-full max-w-xs">
+    <Card className="w-full max-w-2xs">
       <CardHeader className="flex h-50 overflow-hidden  items-center justify-center">
         <img
           src={product.image}
@@ -22,17 +22,21 @@ export function ProductCard({ product, onProductClick}: ProductCardProps) {
         />
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
-        <CardTitle>{product.name}</CardTitle>
-        <CardDescription>{product.notes}</CardDescription>
+        <CardTitle className="flex justify-between">
+          <p>{product.name}</p>
+          <p className="text-xl text-muted-foreground font-black">{formatPrice(product.price)}</p>
+          </CardTitle>
+        <CardDescription>
+
+          {product.notes}
+
+        </CardDescription>
         <div className="flex items-center justify-between">
 
           {isBuild ? (
             <Button variant="outline" className="flex-1" onClick={() => onProductClick(product)}>Build </Button>
           ): (
-            <>
-               <p className="text-sm text-muted-foreground">{formatPrice(product.price)}</p>
-               <Button onClick={() => onProductClick(product)}>Add to Cart</Button>
-            </>
+             <Button className="flex-1" onClick={() => onProductClick(product)}>Add to Cart</Button>
        
           )}
         </div>

@@ -21,7 +21,7 @@ src/
   main.tsx                      mounts the app
   App.tsx                       provider and router only
   index.css                     Tailwind, fonts, and color tokens
-  bakes.ts                      catalog, Bake and OrderLine, price helpers
+  bakes.ts                      catalog, Bake and OrderItem, price helpers
   schedule.ts                   dates, pickup window, and the shop address
   order-context.tsx             OrderProvider and useOrder
 
@@ -75,7 +75,7 @@ Keep each file around 250 lines, and never past 500.
 
 `OrderProvider` wraps every route. `useOrder` is the only way to read or change the order.
 
-The provider stores quantities and the chosen day and fulfillment in `sessionStorage`. It builds the lines from the catalog and keeps the total, the pack count, and the "Added 1 …" notice. Adding, removing one, removing a bake, clearing the order, and changing the day or fulfillment go through that hook. Pages do not write to storage themselves.
+The provider stores order items (each bake plus quantity, and for build-a-box the chosen inclusions) and the chosen day and fulfillment in `sessionStorage`. It keeps the total, the pack count, and the "Added 1 …" notice. Adding, increasing an item, removing one, removing a bake, clearing the order, and changing the day or fulfillment go through that hook. Pages do not write to storage themselves.
 
 ## Left out on purpose
 

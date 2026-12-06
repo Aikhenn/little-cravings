@@ -4,13 +4,15 @@ import { bakes, formatPrice, menuCategories, type MenuCategoryId } from "@/bakes
 import { Button, buttonVariants } from "@/components/ui/button"
 import { OrderProgress } from "@/components/order-progress"
 import { useOrder } from "@/order-context"
-import { formatOrderDate, formatShortDate, fulfillmentDetail, pickupWindow } from "@/schedule"
+import { formatShortDate, orderHourLabel } from "@/schedule"
 import { cn } from "cn"
 import calendarDays from "@/assets/icons/calendar-days.svg"
 import infoIcon from "@/assets/icons/info.svg"
 
 export function MenuPage() {
-  const { lines, total, count, date, fulfillment, addBake, removeOne } = useOrder()
+  const { order, total, count, addBake, increaseItem, removeOne } = useOrder()
+  const items = order.bakes
+  const { date, type: fulfillment, time } = order.details
   const [category, setCategory] = useState<MenuCategoryId>("all")
 
   useEffect(() => {
@@ -78,7 +80,10 @@ export function MenuPage() {
             ) : (
               <div className="grid grid-cols-2 gap-x-3 gap-y-7 md:gap-8 xl:grid-cols-3 xl:gap-x-6">
                 {visible.map((bake) => {
-                  const quantity = lines.find((line) => line.bake.id === bake.id)?.quantity ?? 0
+                  const item = items.find((entry) => entry.bake.id === bake.id)
+                  const quantity = items
+                    .filter((entry) => entry.bake.id === bake.id)
+                    .reduce((sum, entry) => sum + entry.quantity, 0)
                   return (
                     <article key={bake.id} className="flex min-w-0 flex-col gap-3">
                       <img
@@ -94,13 +99,13 @@ export function MenuPage() {
                           <p className="text-sm font-semibold">{formatPrice(bake.price)}</p>
                         </div>
                       </div>
-                      {quantity > 0 ? (
+                      {quantity > 0 && item ? (
                         <div className="flex h-11 items-center justify-between rounded-lg border border-accent bg-accent px-3.5 text-foreground">
                           <button
                             type="button"
                             className="text-[19px] leading-none"
                             aria-label={`Remove one ${bake.name}`}
-                            onClick={() => removeOne(bake)}
+                            onClick={() => removeOne(item.id)}
                           >
                             −
                           </button>
@@ -109,7 +114,9 @@ export function MenuPage() {
                             type="button"
                             className="text-[19px] leading-none"
                             aria-label={`Add one ${bake.name}`}
-                            onClick={() => addBake(bake)}
+                            onClick={() =>
+                              bake.category === "build" ? increaseItem(item.id) : addBake(bake)
+                            }
                           >
                             +
                           </button>
@@ -147,16 +154,21 @@ export function MenuPage() {
               <p className="text-xs leading-[1.6] text-muted-foreground">
                 {fulfillment === "pickup" ? "Pickup" : "Delivery"} · {formatShortDate(date)}
                 <br />
-                {fulfillment === "pickup" ? pickupWindow : "Local delivery in Portland"}
+                {orderHourLabel(time)}
               </p>
-              {lines.map((line) => (
-                <div key={line.bake.id} className="flex flex-col gap-[5px]">
-                  <p className="text-[13px] font-medium">{line.bake.name}</p>
+              {items.map((item) => (
+                <div key={item.id} className="flex flex-col gap-[5px]">
+                  <p className="text-[13px] font-medium">{item.bake.name}</p>
+                  {item.bake.inclusions.map((piece) => (
+                    <p key={piece.name} className="text-xs text-muted-foreground">
+                      {piece.quantity}× {piece.name}
+                    </p>
+                  ))}
                   <div className="flex items-start justify-between">
                     <p className="text-xs text-muted-foreground">
-                      {line.quantity} × {line.bake.detail}
+                      {item.quantity} × {item.bake.detail}
                     </p>
-                    <p className="text-[13px]">{formatPrice(line.bake.price * line.quantity)}</p>
+                    <p className="text-[13px]">{formatPrice(item.bake.price * item.quantity)}</p>
                   </div>
                 </div>
               ))}

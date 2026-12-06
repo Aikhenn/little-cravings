@@ -1,4 +1,4 @@
-import { formatPrice, type Bake, type BoxChoice, type BoxLine } from "@/bakes";
+import { formatPrice, type Bake, type BoxChoice, type BoxPiece } from "@/bakes";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "../ui/dialog";
 import { useState } from "react";
@@ -11,49 +11,60 @@ interface ProductModalProps {
 }
 
 export function ProductModal({ open, setOpen, product, onAdd }: ProductModalProps) {
-  const [selectedChoices, setSelectedChoices] = useState<string[]>([]);
-  const [quantity, setQuantity] = useState(0);
-  const [picked,setPicked] = useState<BoxLine[]>([]);
+  const [picked, setPicked] = useState<BoxPiece[]>([]);
+  const [pickError, setPickError] = useState("");
 
-   const addPiece = (choice: BoxChoice) => {
-     setPicked((current) => {
-      const filled = current.reduce((sum, line) => sum + line.quantity, 0)
-      if (filled >= 4) return current
+  const filled = picked.reduce((sum, piece) => sum + piece.quantity, 0)
 
-      const existing = current.find((line) => line.name === choice.name)
+  const addPiece = (choice: BoxChoice) => {
+    setPicked((current) => {
+      const currentFilled = current.reduce((sum, piece) => sum + piece.quantity, 0)
+      if (currentFilled >= 4) return current
+
+      const existing = current.find((piece) => piece.name === choice.name)
       if (!existing) {
-        return [...current, { quantity: 1, name: choice.name, description: choice.description }]
+        return [...current, { quantity: 1, name: choice.name, description: choice.description, price: choice.price }]
       }
-      return current.map((line) =>
-        line.name === choice.name ? { ...line, quantity: line.quantity + 1 } : line
+      return current.map((piece) =>
+        piece.name === choice.name ? { ...piece, quantity: piece.quantity + 1 } : piece
       )
     })
-
-    console.log("picked", picked);
-
+    setPickError("")
   }
 
   const removePiece = (choice: BoxChoice) => {
-     setPicked((current) => {
-
-      const existing = current.find((line) => line.name === choice.name)
+    setPicked((current) => {
+      const existing = current.find((piece) => piece.name === choice.name)
       if (!existing || existing.quantity <= 0) return current
-
-      return current.map((line) =>
-        line.name === choice.name ? { ...line, quantity: line.quantity - 1 } : line
+      if (existing.quantity === 1) {
+        return current.filter((piece) => piece.name !== choice.name)
+      }
+      return current.map((piece) =>
+        piece.name === choice.name ? { ...piece, quantity: piece.quantity - 1 } : piece
       )
     })
-
-    console.log(picked);
+    setPickError("")
   }
 
-  const slots = picked.flatMap((line) =>
-    Array.from({ length: line.quantity }, () => line)
+  const slots = picked.flatMap((piece) =>
+    Array.from({ length: piece.quantity }, () => piece)
   )
-  
-  function handleAddToCart() {
-    if (!product) return;
-    onAdd(product);
+
+  const handleAddToCart = () => {
+    if (!product) return
+
+    if (product.category === "build") {
+      if (filled !== 4) {
+        setPickError("Choose 4 cookies to fill the box.")
+        return
+      }
+      onAdd({ ...product, inclusions: picked, price: totalPrice })
+    } else {
+      onAdd(product)
+    }
+
+    setPicked([])
+    setPickError("")
     setOpen(false)
   }
 
@@ -67,9 +78,16 @@ export function ProductModal({ open, setOpen, product, onAdd }: ProductModalProp
   const onClose = () => {
     setOpen(false)
     setPicked([])
+    setPickError("")
   }
 
-  
+  const piecesTotal = picked.reduce((sum, piece) => sum + piece.price * piece.quantity, 0)
+  const totalPrice = (product?.price ?? 0) + piecesTotal;
+
+  const addedBreakdown =
+  product?.category === "build" && slots.length > 0
+    ? `(${slots.map((piece) => `+${piece.price}`).join("")})`
+    : ""
 
   return (
     <Dialog open={open} onOpenChange={onClose} >
@@ -82,22 +100,22 @@ export function ProductModal({ open, setOpen, product, onAdd }: ProductModalProp
         <div className="w-1/2">
           {product?.category === "build" ? (
             <div className="w-full h-full object-cover gap-2">
-              {product?.choices.map((line) => {
-                const count = picked.find((product) => product.name === line.name)?.quantity ?? 0
+              {product?.choices.map((choice) => {
+                const count = picked.find((piece) => piece.name === choice.name)?.quantity ?? 0
                 return (
-                <div key={line.name} className="flex items-center gap-2">
+                <div key={choice.name} className="flex items-center gap-2">
                   <div className="flex items-center gap-2 w-full ">
 
-                    <img src={line.image} alt={line.imageAlt} width={100} height={100} />
+                    <img src={choice.image} alt={choice.imageAlt} width={100} height={100} />
                     <div className="flex flex-col  gap-2">
-                      <p>{line.name}</p>
-                      <p className="text-xs opacity-80 text-muted-foreground">{line.description}</p>
+                      <p>{choice.name}</p>
+                      <p className="text-xs opacity-80 text-muted-foreground">{choice.description}</p>
                     </div>
 
                     <div className="flex  items-center gap-2 ml-auto">
-                      <Button variant="outline" size="icon" className="size-8 " onClick={() => removePiece(line)}>-</Button>
+                      <Button variant="outline" size="icon" className="size-8 " onClick={() => removePiece(choice)}>-</Button>
                     <p>{count}</p>
-                    <Button variant="outline" size="icon" className="size-8 " onClick={() => addPiece(line)}>+</Button>
+                    <Button variant="outline" size="icon" className="size-8 " onClick={() => addPiece(choice)}>+</Button>
                     </div>
 
                   </div>
@@ -128,7 +146,7 @@ export function ProductModal({ open, setOpen, product, onAdd }: ProductModalProp
               const choice = product?.choices.find((c) => c.name === piece?.name)
               
               return(   
-                <>
+                <div key={index}>
                   {choice ? (
                     <img
                       src={choice.image}
@@ -137,42 +155,39 @@ export function ProductModal({ open, setOpen, product, onAdd }: ProductModalProp
                     />
                   ) : (
                   <div
-                    key={index}
                     aria-label="Empty spot"
                     className="size-28 rounded-full border-2 border-dashed border-[#8a6a4a] bg-white flex items-center justify-center"
                   >
-                    {/* <Cookie className="size-10 text-[#8a6a4a] opacity-40" /> */}
-            
                       <p className="text-2xl text-[#8a6a4a]">+</p>
-                
                   </div>
                 )}
-                </>
+                </div>
               )
             })}
             </div>  
             <p className="text-sm text-muted-foreground mt-3">A box of your favorite cookies</p>
             <p className="text-xs text-muted-foreground">Choose 4 cookies to fill the box</p>
+            {pickError ? <p className="text-sm text-destructive">{pickError}</p> : null}
             </>
           ): (
-            <div className="flex gap-4 flex-1">
-              {product?.inclusions.map((line) => (  
-                <div key={line.name} className="flex  gap-2">
-                  <div className="bg-white rounded-full size-8 flex items-center justify-center font-bold">{line.quantity}</div>
+            <div className="flex flex-col gap-4 flex-1">
+              {product?.inclusions.map((piece) => (  
+                <div key={piece.name} className="flex gap-2">
+                  <div className="bg-white rounded-full size-8 flex items-center justify-center font-bold">{piece.quantity}</div>
                   <div>
-                  <p>{line.name}</p>
-                  <p className="text-xs text-muted-foreground">{line.description}</p>
+                  <p>{piece.name}</p>
+                  <p className="text-xs text-muted-foreground">{piece.description}</p>
                   </div>
                 </div>
               ))}
             </div>
           )}
-  
         </div>
       </DialogDescription>
       <DialogFooter className="flex items-center sm:justify-between">
-        <p>{formatPrice(product?.price ?? 0)} </p>
-        <Button onClick={handleAddToCart}>Add to Cart</Button>
+        
+        <p>{formatPrice(totalPrice ?? 0)} {addedBreakdown}</p>
+        <Button onClick={handleAddToCart}>Add to order</Button>
       </DialogFooter>
       </DialogContent>
     </Dialog>

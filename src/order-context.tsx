@@ -1,151 +1,255 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { createContext, useContext } from "react"
-import { bakes, formatPrice, orderTotal, type Bake, type OrderLine } from "@/bakes"
+import { bakes, formatPrice, orderItemsTotal, type Bake, type BoxPiece, type OrderItem } from "@/bakes"
 import {
   defaultOrderDate,
+  defaultOrderHour,
   isAvailableDate,
+  isOrderHour,
   type Fulfillment,
+  type OrderHour,
 } from "@/schedule"
-import { scheduleKey, storageKey } from "@/constants"
+import { storageKey } from "@/constants"
+import { newId } from "./lib/utils"
 
-type Schedule = {
+export type OrderDetails = {
+  name: string
+  email: string
+  number: string
+  address: string
+  type: Fulfillment
   date: string
-  fulfillment: Fulfillment
+  time: OrderHour
+  payment: string
+}
+
+export type Order = {
+  id: string
+  details: OrderDetails
+  bakes: OrderItem[]
 }
 
 type OrderContextValue = {
-  lines: OrderLine[]
+  order: Order
   total: number
   count: number
   notice: string
-  date: string
-  fulfillment: Fulfillment
   addBake: (bake: Bake) => void
-  removeOne: (bake: Bake) => void
-  removeBake: (bake: Bake) => void
+  increaseItem: (itemId: string) => void
+  removeOne: (itemId: string) => void
+  removeBake: (itemId: string) => void
   clearOrder: () => void
-  setDate: (date: string) => void
-  setFulfillment: (fulfillment: Fulfillment) => void
+  setDetails: (patch: Partial<OrderDetails>) => void
   announce: (message: string) => void
 }
 
 const OrderContext = createContext<OrderContextValue | null>(null)
 
-function storedQuantities() {
-  try {
-    const raw = sessionStorage.getItem(storageKey)
-    if (!raw) return {}
-    const parsed: unknown = JSON.parse(raw)
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {}
-
-    const quantities: Record<string, number> = {}
-    for (const [id, quantity] of Object.entries(parsed)) {
-      if (
-        bakes.some((bake) => bake.id === id) &&
-        typeof quantity === "number" &&
-        Number.isInteger(quantity) &&
-        quantity > 0
-      ) {
-        quantities[id] = quantity
-      }
-    }
-    return quantities
-  } catch {
-    return {}
+function emptyDetails(): OrderDetails {
+  return {
+    name: "",
+    email: "",
+    number: "",
+    address: "",
+    type: "pickup",
+    date: defaultOrderDate(),
+    time: defaultOrderHour,
+    payment: "",
   }
 }
 
-function storedSchedule(): Schedule {
-  const fallback: Schedule = { date: defaultOrderDate(), fulfillment: "pickup" }
+function emptyOrder(): Order {
+  return {
+    id: newId(),
+    details: emptyDetails(),
+    bakes: [],
+  }
+}
+
+function isBoxPiece(value: unknown): value is BoxPiece {
+  if (!value || typeof value !== "object") return false
+  const piece = value as Record<string, unknown>
+  return (
+    typeof piece.quantity === "number" &&
+    Number.isInteger(piece.quantity) &&
+    piece.quantity > 0 &&
+    typeof piece.name === "string" &&
+    typeof piece.description === "string"
+  )
+}
+
+function isStoredBake(value: unknown): value is Bake {
+  if (!value || typeof value !== "object") return false
+  const bake = value as Record<string, unknown>
+  if (typeof bake.id !== "string" || !bakes.some((catalog) => catalog.id === bake.id)) return false
+  if (typeof bake.name !== "string") return false
+  if (typeof bake.price !== "number") return false
+  if (!Array.isArray(bake.inclusions) || !bake.inclusions.every(isBoxPiece)) return false
+  return true
+}
+
+function isStoredOrderItem(value: unknown): value is OrderItem {
+  if (!value || typeof value !== "object") return false
+  const record = value as Record<string, unknown>
+  if (typeof record.id !== "string") return false
+  if (
+    typeof record.quantity !== "number" ||
+    !Number.isInteger(record.quantity) ||
+    record.quantity <= 0
+  ) {
+    return false
+  }
+  return isStoredBake(record.bake)
+}
+
+function isFulfillment(value: unknown): value is Fulfillment {
+  return value === "pickup" || value === "delivery"
+}
+
+function storedOrder(): Order {
+  const fallback = emptyOrder()
   try {
-    const raw = sessionStorage.getItem(scheduleKey)
+    const raw = sessionStorage.getItem(storageKey)
     if (!raw) return fallback
     const parsed: unknown = JSON.parse(raw)
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return fallback
-    const date = "date" in parsed && typeof parsed.date === "string" ? parsed.date : ""
-    const fulfillment =
-      "fulfillment" in parsed && (parsed.fulfillment === "pickup" || parsed.fulfillment === "delivery")
-        ? parsed.fulfillment
-        : fallback.fulfillment
-    return {
-      date: isAvailableDate(date) ? date : fallback.date,
-      fulfillment,
+
+    const record = parsed as Record<string, unknown>
+    const id = typeof record.id === "string" && record.id ? record.id : fallback.id
+
+    const detailsRaw =
+      record.details && typeof record.details === "object" && !Array.isArray(record.details)
+        ? (record.details as Record<string, unknown>)
+        : {}
+
+    const date =
+      typeof detailsRaw.date === "string" && isAvailableDate(detailsRaw.date)
+        ? detailsRaw.date
+        : fallback.details.date
+
+    const details: OrderDetails = {
+      name: typeof detailsRaw.name === "string" ? detailsRaw.name : "",
+      email: typeof detailsRaw.email === "string" ? detailsRaw.email : "",
+      number: typeof detailsRaw.number === "string" ? detailsRaw.number : "",
+      address: typeof detailsRaw.address === "string" ? detailsRaw.address : "",
+      type: isFulfillment(detailsRaw.type) ? detailsRaw.type : fallback.details.type,
+      date,
+      time: isOrderHour(detailsRaw.time) ? detailsRaw.time : fallback.details.time,
+      payment: typeof detailsRaw.payment === "string" ? detailsRaw.payment : "",
     }
+
+    const orderBakes = Array.isArray(record.bakes) ? record.bakes.filter(isStoredOrderItem) : []
+
+    return { id, details, bakes: orderBakes }
   } catch {
     return fallback
   }
 }
 
 export function OrderProvider({ children }: { children: ReactNode }) {
-  const [quantities, setQuantities] = useState<Record<string, number>>(storedQuantities)
-  const [schedule, setSchedule] = useState<Schedule>(storedSchedule)
+  const [order, setOrder] = useState<Order>(storedOrder)
   const [notice, setNotice] = useState("")
-  const total = orderTotal(quantities)
-  const lines = bakes
-    .map((bake) => ({ bake, quantity: quantities[bake.id] ?? 0 }))
-    .filter((line) => line.quantity > 0)
-  const count = lines.reduce((sum, line) => sum + line.quantity, 0)
+  const total = orderItemsTotal(order.bakes)
+  const count = order.bakes.reduce((sum, item) => sum + item.quantity, 0)
 
   useEffect(() => {
-    sessionStorage.setItem(storageKey, JSON.stringify(quantities))
-  }, [quantities])
-
-  useEffect(() => {
-    sessionStorage.setItem(scheduleKey, JSON.stringify(schedule))
-  }, [schedule])
+    sessionStorage.setItem(storageKey, JSON.stringify(order))
+  }, [order])
 
   function addBake(bake: Bake) {
-    const next = { ...quantities, [bake.id]: (quantities[bake.id] ?? 0) + 1 }
-    setQuantities(next)
-    setNotice(`Added 1 ${bake.name}. Your cart is ${formatPrice(orderTotal(next))}.`)
+    setOrder((current) => {
+      let nextBakes: OrderItem[]
+      if (bake.category === "build") {
+        nextBakes = [...current.bakes, { id: newId(), bake, quantity: 1 }]
+      } else {
+        const existing = current.bakes.find((item) => item.bake.id === bake.id)
+        nextBakes = existing
+          ? current.bakes.map((item) =>
+              item.bake.id === bake.id ? { ...item, quantity: item.quantity + 1 } : item
+            )
+          : [...current.bakes, { id: newId(), bake, quantity: 1 }]
+      }
+      setNotice(`Added 1 ${bake.name}. Your order is ${formatPrice(orderItemsTotal(nextBakes))}.`)
+      return { ...current, bakes: nextBakes }
+    })
   }
 
-  function removeOne(bake: Bake) {
-    const current = quantities[bake.id] ?? 0
-    if (current <= 0) return
-    const next = { ...quantities }
-    if (current === 1) delete next[bake.id]
-    else next[bake.id] = current - 1
-    setQuantities(next)
-    setNotice(`Removed 1 ${bake.name}. Your cart is ${formatPrice(orderTotal(next))}.`)
+  function increaseItem(itemId: string) {
+    setOrder((current) => {
+      const target = current.bakes.find((item) => item.id === itemId)
+      if (!target) return current
+      const nextBakes = current.bakes.map((item) =>
+        item.id === itemId ? { ...item, quantity: item.quantity + 1 } : item
+      )
+      setNotice(
+        `Added 1 ${target.bake.name}. Your order is ${formatPrice(orderItemsTotal(nextBakes))}.`
+      )
+      return { ...current, bakes: nextBakes }
+    })
   }
 
-  function removeBake(bake: Bake) {
-    if ((quantities[bake.id] ?? 0) <= 0) return
-    const next = { ...quantities }
-    delete next[bake.id]
-    setQuantities(next)
-    setNotice(`Removed ${bake.name}. Your cart is ${formatPrice(orderTotal(next))}.`)
+  function removeOne(itemId: string) {
+    setOrder((current) => {
+      const target = current.bakes.find((item) => item.id === itemId)
+      if (!target) return current
+      const nextBakes =
+        target.quantity === 1
+          ? current.bakes.filter((item) => item.id !== itemId)
+          : current.bakes.map((item) =>
+              item.id === itemId ? { ...item, quantity: item.quantity - 1 } : item
+            )
+      setNotice(
+        `Removed 1 ${target.bake.name}. Your order is ${formatPrice(orderItemsTotal(nextBakes))}.`
+      )
+      return { ...current, bakes: nextBakes }
+    })
+  }
+
+  function removeBake(itemId: string) {
+    setOrder((current) => {
+      const target = current.bakes.find((item) => item.id === itemId)
+      if (!target) return current
+      const nextBakes = current.bakes.filter((item) => item.id !== itemId)
+      setNotice(
+        `Removed ${target.bake.name}. Your order is ${formatPrice(orderItemsTotal(nextBakes))}.`
+      )
+      return { ...current, bakes: nextBakes }
+    })
   }
 
   function clearOrder() {
-    setQuantities({})
+    setOrder(emptyOrder())
   }
 
-  function setDate(date: string) {
-    if (!isAvailableDate(date)) return
-    setSchedule((current) => ({ ...current, date }))
-  }
-
-  function setFulfillment(fulfillment: Fulfillment) {
-    setSchedule((current) => ({ ...current, fulfillment }))
+  function setDetails(patch: Partial<OrderDetails>) {
+    setOrder((current) => {
+      const next = { ...current.details, ...patch }
+      if (patch.date !== undefined && !isAvailableDate(patch.date)) {
+        next.date = current.details.date
+      }
+      if (patch.time !== undefined && !isOrderHour(patch.time)) {
+        next.time = current.details.time
+      }
+      if (patch.type !== undefined && !isFulfillment(patch.type)) {
+        next.type = current.details.type
+      }
+      return { ...current, details: next }
+    })
   }
 
   return (
     <OrderContext.Provider
       value={{
-        lines,
+        order,
         total,
         count,
         notice,
-        date: schedule.date,
-        fulfillment: schedule.fulfillment,
         addBake,
+        increaseItem,
         removeOne,
         removeBake,
         clearOrder,
-        setDate,
-        setFulfillment,
+        setDetails,
         announce: setNotice,
       }}
     >
