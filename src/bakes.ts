@@ -145,11 +145,11 @@ export const bundleItems: BundleItem[] = [
   { bundleId: "graham-and-cookies-4", productId: "smores", quantity: 1 },
 ]
 
-export type BoxLine = {
+export type BoxPiece = {
   quantity: number
   name: string
   description: string
-
+  price: number
 }
 
 export type BoxChoice = {
@@ -157,6 +157,7 @@ export type BoxChoice = {
   description: string
   image: string
   imageAlt: string
+  price: number
 }
 
 type MenuBake = {
@@ -168,7 +169,7 @@ type MenuBake = {
   image: string
   imageAlt: string
   category: ProductCategory | BundleType
-  inclusions: BoxLine[]
+  inclusions: BoxPiece[]
   choices: BoxChoice[]
 }
 
@@ -176,7 +177,8 @@ export type Bake = MenuBake
 
 export type BakeCategory = Bake["category"]
 
-export type OrderLine = {
+export type OrderItem = {
+  id: string
   bake: Bake
   quantity: number
 }
@@ -202,7 +204,7 @@ export const bakes: Bake[] = [
     image: product.image,
     imageAlt: product.imageAlt,
     category: product.category,
-    inclusions: [{ quantity: 1, name: product.name, description: product.description }],
+    inclusions: [{ quantity: 1, name: product.name, description: product.description, price: product.price }],
     choices: [],
   })),
   ...bundles.map((bundle) => ({
@@ -222,11 +224,12 @@ export const bakes: Bake[] = [
           quantity: item.quantity,
           name: included?.name ?? item.productId,
           description: included?.description ?? "",
+          price: included?.price ?? 0,
         }
       }),
     choices: products
       .filter((product) => bundle.allowedCategories.includes(product.category))
-      .map((product) => ({ name: product.name, description: product.description, image: product.image, imageAlt: product.imageAlt })),
+      .map((product) => ({ name: product.name, description: product.description, image: product.image, imageAlt: product.imageAlt, price: product.price })),
   })),
 ]
 
@@ -234,6 +237,6 @@ export function formatPrice(amount: number) {
   return `₱${amount}`
 }
 
-export function orderTotal(quantities: Record<string, number>) {
-  return bakes.reduce((sum, bake) => sum + bake.price * (quantities[bake.id] ?? 0), 0)
+export function orderItemsTotal(items: OrderItem[]) {
+  return items.reduce((sum, item) => sum + item.bake.price * item.quantity, 0)
 }

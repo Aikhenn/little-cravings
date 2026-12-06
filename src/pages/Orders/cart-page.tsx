@@ -7,7 +7,9 @@ import { useOrder } from "@/order-context"
 import { formatOrderDate, fulfillmentDetail } from "@/schedule"
 
 export function CartPage() {
-  const { lines, total, count, date, fulfillment, addBake, removeOne, removeBake } = useOrder()
+  const { order, total, count, increaseItem, removeOne, removeBake } = useOrder()
+  const items = order.bakes
+  const { date, type: fulfillment, time } = order.details
   const packLabel = count === 1 ? "1 pack" : `${count} packs`
 
   useEffect(() => {
@@ -45,45 +47,50 @@ export function CartPage() {
         ) : (
           <section className="flex flex-col gap-6 md:rounded-[20px] md:border md:border-border md:bg-card md:p-7 md:shadow-[0px_8px_28px_0px_rgba(107,71,36,0.04)]">
             <ul className="flex flex-col gap-6">
-              {lines.map((line) => (
-                <li key={line.bake.id} className="flex flex-col gap-4 border-b border-border pb-6 last:border-b-0 last:pb-0 md:flex-row md:items-center">
+              {items.map((item) => (
+                <li key={item.id} className="flex flex-col gap-4 border-b border-border pb-6 last:border-b-0 last:pb-0 md:flex-row md:items-center">
                   <img
-                    src={line.bake.image}
-                    alt={line.bake.imageAlt}
+                    src={item.bake.image}
+                    alt={item.bake.imageAlt}
                     className="h-28 w-full rounded-xl object-cover md:h-24 md:w-24 md:shrink-0"
                   />
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <h2 className="font-heading text-[21px] leading-[1.2]">{line.bake.name}</h2>
-                    <p className="text-[13px] text-muted-foreground">{line.bake.detail}</p>
-                    <p className="text-sm font-semibold">{formatPrice(line.bake.price)} each</p>
+                    <h2 className="font-heading text-[21px] leading-[1.2]">{item.bake.name}</h2>
+                    <p className="text-[13px] text-muted-foreground">{item.bake.detail}</p>
+                    {item.bake.inclusions.map((piece) => (
+                      <p key={piece.name} className="text-[13px] text-muted-foreground">
+                        {piece.quantity}× {piece.name}
+                      </p>
+                    ))}
+                    <p className="text-sm font-semibold">{formatPrice(item.bake.price)} each</p>
                   </div>
                   <div className="flex flex-col gap-3 md:items-end">
                     <div className="flex h-12 items-center justify-between rounded-lg border border-accent bg-accent px-3 text-foreground md:w-36">
                       <button
                         type="button"
                         className="flex size-11 items-center justify-center text-[19px] leading-none"
-                        aria-label={`Remove one ${line.bake.name}`}
-                        onClick={() => removeOne(line.bake)}
+                        aria-label={`Remove one ${item.bake.name}`}
+                        onClick={() => removeOne(item.id)}
                       >
                         −
                       </button>
-                      <span className="text-sm">{line.quantity}</span>
+                      <span className="text-sm">{item.quantity}</span>
                       <button
                         type="button"
                         className="flex size-11 items-center justify-center text-[19px] leading-none"
-                        aria-label={`Add one ${line.bake.name}`}
-                        onClick={() => addBake(line.bake)}
+                        aria-label={`Add one ${item.bake.name}`}
+                        onClick={() => increaseItem(item.id)}
                       >
                         +
                       </button>
                     </div>
-                    <p className="text-sm font-semibold">{formatPrice(line.bake.price * line.quantity)}</p>
+                    <p className="text-sm font-semibold">{formatPrice(item.bake.price * item.quantity)}</p>
                     <Button
                       type="button"
                       variant="outline"
                       className="h-12 w-full text-sm md:w-36"
-                      aria-label={`Remove ${line.bake.name}`}
-                      onClick={() => removeBake(line.bake)}
+                      aria-label={`Remove ${item.bake.name}`}
+                      onClick={() => removeBake(item.id)}
                     >
                       Remove
                     </Button>
@@ -94,7 +101,7 @@ export function CartPage() {
 
             <div className="flex flex-col gap-1">
               <p className="text-sm font-semibold">{formatOrderDate(date)}</p>
-              <p className="text-xs text-muted-foreground">{fulfillmentDetail(fulfillment)}</p>
+              <p className="text-xs text-muted-foreground">{fulfillmentDetail(fulfillment, time)}</p>
               <p className="text-xs text-muted-foreground">{packLabel}</p>
             </div>
 

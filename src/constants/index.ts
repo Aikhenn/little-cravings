@@ -37,8 +37,14 @@ export const orderProgressSteps = [
 
 export const weekdays = ["S", "M", "T", "W", "T", "F", "S"] as const
 
+export {
+  provinces,
+  getCitiesByProvince,
+  METRO_MANILA_CODE,
+  type LocationOption,
+} from "./locations"
+
 export const storageKey = "little-cravings-order"
-export const scheduleKey = "little-cravings-schedule"
 
 export type HomeProduct = {
   image: string
@@ -98,4 +104,19 @@ export const favoriteProducts: HomeProduct[] = [
     details: "4 cookies · $18",
     action: "Choose a box ↗",
   },
+]
+
+export const paymentMethods = [
+  {
+    value: "gcash",
+    label: "Gcash",
+  },
+  {
+    value: "paymaya",
+    label: "PayMaya",
+  },
+  {
+    value: "bank",
+    label: "Bank",
+  }
 ]

@@ -3,6 +3,27 @@ export type Fulfillment = "pickup" | "delivery"
 export const pickupWindow = "10 am–2 pm"
 export const shopAddress = "1426 SE Division St, Portland, OR 97202"
 
+/** Hours you can choose during the shop’s open window (10 am–2 pm). */
+export const orderHours = [
+  { id: "10am", label: "10 am" },
+  { id: "11am", label: "11 am" },
+  { id: "12pm", label: "12 pm" },
+  { id: "1pm", label: "1 pm" },
+  { id: "2pm", label: "2 pm" },
+] as const
+
+export type OrderHour = (typeof orderHours)[number]["id"]
+
+export const defaultOrderHour: OrderHour = "10am"
+
+export function orderHourLabel(id: OrderHour) {
+  return orderHours.find((hour) => hour.id === id)?.label ?? pickupWindow
+}
+
+export function isOrderHour(value: unknown): value is OrderHour {
+  return orderHours.some((hour) => hour.id === value)
+}
+
 export function isoDate(date: Date) {
   const month = String(date.getMonth() + 1).padStart(2, "0")
   const day = String(date.getDate()).padStart(2, "0")
@@ -53,6 +74,7 @@ export function formatShortDate(iso: string) {
   return date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })
 }
 
-export function fulfillmentDetail(fulfillment: Fulfillment) {
-  return fulfillment === "pickup" ? `Pickup · ${pickupWindow}` : "Delivery"
+export function fulfillmentDetail(fulfillment: Fulfillment, time: OrderHour = defaultOrderHour) {
+  const hour = orderHourLabel(time)
+  return fulfillment === "pickup" ? `Pickup · ${hour}` : `Delivery · ${hour}`
 }

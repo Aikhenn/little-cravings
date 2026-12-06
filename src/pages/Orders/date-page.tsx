@@ -21,7 +21,8 @@ import truckIcon from "@/assets/icons/truck.svg"
 import { weekdays } from "@/constants"
 
 export function DatePage() {
-  const { date, fulfillment, setDate, setFulfillment } = useOrder()
+  const { order, setDetails } = useOrder()
+  const { date, type: fulfillment } = order.details
   const selected = parseIso(date) ?? new Date()
   const [visibleMonth, setVisibleMonth] = useState(
     () => new Date(selected.getFullYear(), selected.getMonth(), 1),
@@ -127,7 +128,7 @@ export function DatePage() {
                             !isSelected && available && "bg-muted text-primary",
                             !available && "text-faded",
                           )}
-                          onClick={() => setDate(iso)}
+                          onClick={() => setDetails({ date: iso })}
                         >
                           {day.getDate()}
                           {available && open && !isSelected ? (
@@ -160,7 +161,7 @@ export function DatePage() {
                   "flex items-center gap-3 rounded-xl border p-4.5 text-left",
                   fulfillment === "delivery" ? "border-primary bg-secondary" : "border-border bg-card",
                 )}
-                onClick={() => setFulfillment("delivery")}
+                onClick={() => setDetails({ type: "delivery" })}
               >
                 <img src={truckIcon} alt="" width={20} height={20} />
                 <span className="min-w-0 flex-1">
@@ -185,7 +186,7 @@ export function DatePage() {
                   "flex items-center gap-3 rounded-xl border p-4.5 text-left",
                   fulfillment === "pickup" ? "border-primary bg-secondary" : "border-border bg-card",
                 )}
-                onClick={() => setFulfillment("pickup")}
+                onClick={() => setDetails({ type: "pickup" })}
               >
                 <img src={storeIcon} alt="" width={20} height={20} />
                 <span className="min-w-0 flex-1">

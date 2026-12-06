@@ -1,15 +1,22 @@
 import { useEffect, useState } from "react"
-import { bakes,  type Bake, type MenuCategoryId } from "@/bakes"
+import { bakes,  type Bake, type MenuCategoryId, menuCategories } from "@/bakes"
 import { useOrder } from "@/order-context"
 import infoIcon from "@/assets/icons/info.svg"
 import { ProductCard } from "@/components/product-card"
 import { ProductModal } from "@/components/modal/product-modal"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Separator } from "@base-ui/react"
+
 
 export function Menu() {
-  const { lines, total, count, date, fulfillment, addBake, removeOne } = useOrder()
+  const { addBake } = useOrder()
   const [category, setCategory] = useState<MenuCategoryId>("all")
   const [selected, setSelected] = useState<Bake | null>(null)
   const [openModal, setOpenModal] = useState(false)
+
+  const visible = category === "all"
+    ? bakes
+    : bakes.filter((bake) => bake.category === category)
 
   useEffect(() => {
     document.title = "Choose your bakes · little cravings"
@@ -19,6 +26,7 @@ export function Menu() {
     setSelected(product)
     setOpenModal(true)
   }
+
 
   return (
     <div className="min-h-svh bg-background text-foreground">
@@ -38,23 +46,38 @@ export function Menu() {
 
         <div className="flex flex-col gap-6 xl:flex-row xl:items-start xl:gap-8">
           <div className="flex min-w-0 flex-1 flex-col gap-6">
-            <div
-              role="tablist"
-              aria-label="Menu categories"
-              className="flex gap-1 overflow-x-auto border-b border-border pb-3"
-            >
-         
-            </div>
 
-              <p className="text-sm text-muted-foreground">No bakes in this category yet.</p>
+            <Tabs
+              value={category}
+              onValueChange={(value) => setCategory(value)}
+            >
+              <TabsList    
+                aria-label="Menu categories"
+                className="flex gap-1"
+              >
             
-              <div className="flex flex-wrap gap-4 justify-center">
+               {menuCategories.map((item) => (
+                  <TabsTrigger key={item.id} value={item.id}>
+                    {item.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+         
+              <Separator className="h-px w-full bg-border" />
+
+
+              {/* <p className="text-sm text-muted-foreground">No bakes in this category yet.</p> */}
+
+          
+              <TabsContent value={category} className="flex flex-wrap gap-4 justify-start">
               {
-                bakes.map((bake) => (
+                visible.map((bake) => (
                   <ProductCard key={bake.id} product={bake} onProductClick={onProductClick} />
                 ))
               }
-              </div>
+              </TabsContent>
+              </Tabs>
+
             
 
 
