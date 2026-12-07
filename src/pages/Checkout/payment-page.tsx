@@ -12,7 +12,6 @@ function PaymentPage() {
   const { total } = useOrder();
   return (
     <Container>
-      <OrderProgress current={4} />
       <h1>Payment</h1>
 
       <Panel>
@@ -52,7 +51,7 @@ function PaymentPage() {
             </div>
             <div className="flex flex-col gap-2 h-full pb-6">
               <p>Attachment Image</p>
-              <ImageAttachment />
+              <ImageAttachment onChange={() => {}} />
 
             </div>
           </div>

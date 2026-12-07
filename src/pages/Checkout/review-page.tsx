@@ -15,7 +15,6 @@ function ReviewPage() {
 
   return (
     <Container>
-      <OrderProgress current={3} />
       <h1>Review Order</h1>
 
       <Panel>

@@ -1,8 +1,13 @@
-import { Link } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
 import { orderProgressSteps } from "@/constants"
 import { cn } from "cn"
 
-export function OrderProgress({ current }: { current: 1 | 2 | 3 | 4 }) {
+export function OrderProgress() {
+  const { pathname } = useLocation()
+
+  const current = orderProgressSteps.find(step => step.href === pathname)?.number ?? 1;
+
+
   return (
     <ol className="flex items-center gap-2 overflow-x-auto [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden  md:gap-5 ">
       {orderProgressSteps.map((step, index) => {

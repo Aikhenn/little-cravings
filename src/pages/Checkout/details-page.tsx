@@ -37,7 +37,6 @@ function DetailsPage() {
 
   return (
     <Container>
-      <OrderProgress current={2} />
       <div className="flex flex-col gap-3">
         <h1 className="font-heading text-[32px] leading-[1.18] md:text-[44px]">
           Order Details

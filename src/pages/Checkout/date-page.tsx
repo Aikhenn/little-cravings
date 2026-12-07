@@ -69,7 +69,6 @@ export function DatePage() {
 
   return (
     <Container>
-      <OrderProgress current={1} />
       <div className="flex flex-col gap-3">
         <h1 className="font-heading text-[32px] leading-[1.18] md:text-[44px]">
           When would you like your order?
@@ -242,7 +241,7 @@ export function DatePage() {
 
         <div className="h-px bg-border" />
 
-        <div className="flex flex-col gap-4">
+        {/* <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div aria-live="polite">
               <p className="text-sm font-semibold">{formatOrderDate(date)}</p>
@@ -263,7 +262,7 @@ export function DatePage() {
           <p className="text-center text-[11px] text-muted-foreground md:text-right">
             Next: choose your bakes. No details needed yet.
           </p>
-        </div>
+        </div> */}
       </Panel>
     </Container>
   );
