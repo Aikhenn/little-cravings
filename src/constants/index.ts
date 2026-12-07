@@ -28,10 +28,10 @@ export const headerNavLinks = [
 ] as const
 
 export const orderProgressSteps = [
-  { number: 1, label: "Date", href: "/orders/date" },
-  { number: 2, label: "Details", href: "/orders/details" },
-  { number: 3, label: "Review", href: "/orders/review" },
-  { number: 4, label: "Payment", href: "/orders/payment" },
+  { number: 1, label: "Date", href: "/orders/date", nextLabel: "Proceed to Details", formId: "date-form" },
+  { number: 2, label: "Details", href: "/orders/details", nextLabel: "Review Order", formId: "details-form" },
+  { number: 3, label: "Review", href: "/orders/review", nextLabel: "Proceed to Payment", formId: "review-form" },
+  { number: 4, label: "Payment", href: "/orders/payment", nextLabel: "Complete", formId: "payment-form" },
 
 ] as const
 

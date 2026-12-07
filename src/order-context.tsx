@@ -17,7 +17,8 @@ export type OrderDetails = {
   email: string
   number: string
   address: string
-  type: Fulfillment
+  fulfillment: Fulfillment
+  instructions: string
   date: string
   time: OrderHour
   payment: string
@@ -51,7 +52,7 @@ function emptyDetails(): OrderDetails {
     email: "",
     number: "",
     address: "",
-    type: "pickup",
+    fulfillment: "pickup",
     date: defaultOrderDate(),
     time: defaultOrderHour,
     payment: "",
@@ -132,7 +133,7 @@ function storedOrder(): Order {
       email: typeof detailsRaw.email === "string" ? detailsRaw.email : "",
       number: typeof detailsRaw.number === "string" ? detailsRaw.number : "",
       address: typeof detailsRaw.address === "string" ? detailsRaw.address : "",
-      type: isFulfillment(detailsRaw.type) ? detailsRaw.type : fallback.details.type,
+      fulfillment: isFulfillment(detailsRaw.fulfillment) ? detailsRaw.fulfillment : fallback.details.fulfillment,
       date,
       time: isOrderHour(detailsRaw.time) ? detailsRaw.time : fallback.details.time,
       payment: typeof detailsRaw.payment === "string" ? detailsRaw.payment : "",
@@ -230,8 +231,8 @@ export function OrderProvider({ children }: { children: ReactNode }) {
       if (patch.time !== undefined && !isOrderHour(patch.time)) {
         next.time = current.details.time
       }
-      if (patch.type !== undefined && !isFulfillment(patch.type)) {
-        next.type = current.details.type
+      if (patch.fulfillment !== undefined && !isFulfillment(patch.fulfillment)) {
+        next.fulfillment = current.details.fulfillment
       }
       return { ...current, details: next }
     })

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { buttonVariants } from "@/components/ui/button";
 import { Panel } from "@/components/panel";
 import { Container } from "@/components/container";
@@ -21,32 +21,28 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-
-function composeAddress(parts: {
-  street: string
-  barangay: string
-  city: string
-  province: string
-  instructions: string
-}) {
-  return [parts.street, parts.barangay, parts.city, parts.province, parts.instructions]
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .join(", ")
-}
+import useCurrentStep from "@/hooks/use-current-step";
+import z from "zod";
+import { useForm } from "react-hook-form";
+import { dateSchema } from "@/types/schemas";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { composeAddress } from "@/utils/address";
 
 export function DatePage() {
   const { order, setDetails } = useOrder();
-  const { date, type: fulfillment, time } = order.details;
+
+  const { date, fulfillment, time } = order.details;
   const [province, setProvince] = useState("");
   const [city, setCity] = useState("");
   const [street, setStreet] = useState("");
   const [barangay, setBarangay] = useState("");
   const [instructions, setInstructions] = useState("");
-
+  const navigate = useNavigate();
+  
   useEffect(() => {
     document.title = "When would you like your order? · little cravings";
   }, []);
+
 
   const cities = province ? getCitiesByProvince(province) : [];
 
@@ -67,6 +63,19 @@ export function DatePage() {
     setDetails({ address: composeAddress(parts) })
   }
 
+  const form = useForm<z.infer<typeof dateSchema>>({
+    resolver: zodResolver(dateSchema),
+    defaultValues: {
+      fulfillment,
+      date,
+      time,
+      province,
+      city,
+      barangay,
+      instructions
+    }
+  })
+
   return (
     <Container>
       <div className="flex flex-col gap-3">
@@ -77,6 +86,27 @@ export function DatePage() {
           Choose your day, then delivery or pickup.
         </p>
       </div>
+
+      <form
+        id="date-form"
+        noValidate
+        onSubmit={form.handleSubmit((values) => {
+          setDetails({
+            fulfillment: values.fulfillment,
+            date: values.date,
+            time: values.time,
+            instructions: values.instructions,
+            address: composeAddress({
+               province: values.province,
+              city: values.city,
+              street: values.street,
+              barangay: values.barangay, 
+            }),
+          })
+          navigate("/orders/details")
+        }
+      )} 
+      >
 
       <Panel className="gap-6 md:gap-7">
         <div className="flex flex-col gap-6 md:flex-row md:gap-12">
@@ -91,7 +121,7 @@ export function DatePage() {
             <Tabs
               value={fulfillment}
               onValueChange={(value) =>
-                setDetails({ type: value as "delivery" | "pickup" })
+                setDetails({ fulfillment: value as "delivery" | "pickup" })
               }
             >
               <TabsList className="w-full py-5">
@@ -264,6 +294,7 @@ export function DatePage() {
           </p>
         </div> */}
       </Panel>
+      </form>
     </Container>
   );
 }
